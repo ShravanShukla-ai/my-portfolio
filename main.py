@@ -221,7 +221,7 @@ with ui.column().classes('mx-auto p-4 md:p-8 gap-16 md:gap-24 max-w-7xl'):
         ui.label('Get In Touch').classes('text-4xl font-bold')
         ui.markdown("Have a question or a project in mind? Send me a message!").classes('text-lg text-gray-600 text-center max-w-xl')
         
-        formspree_id = "manbrzkc"
+        formspree_id = "xldwrngo"
         formspree_url = f"https://formspree.io/f/{formspree_id}"
 
         name_input = ui.input(label='Your Name').props('outlined').classes('w-full max-w-md')
@@ -231,14 +231,17 @@ with ui.column().classes('mx-auto p-4 md:p-8 gap-16 md:gap-24 max-w-7xl'):
         def send_form():
             data = {'name': name_input.value, 'email': email_input.value, 'message': message_input.value}
             try:
-                response = requests.post(formspree_url, data=data)
+                # Adding a timeout to the request for better error handling
+                response = requests.post(formspree_url, data=data, timeout=5)
                 if response.ok:
                     ui.notify('Message sent successfully! Thank you.', color='positive')
                     name_input.value = ''; email_input.value = ''; message_input.value = ''
                 else:
-                    ui.notify('Failed to send message. Please try again later.', color='negative')
-            except Exception as e:
-                ui.notify(f'An error occurred: {e}', color='negative')
+                    # Providing a more specific error message if possible
+                    ui.notify(f'Failed to send message. Status: {response.status_code}. Please try again.', color='negative')
+            except requests.exceptions.RequestException as e:
+                # Catching network-specific errors
+                ui.notify(f'A network error occurred. Please check your connection and try again.', color='negative')
 
         ui.button('Send Message', on_click=send_form).props('size=lg').classes('mt-4 bg-blue-600 hover:bg-blue-700')
 
